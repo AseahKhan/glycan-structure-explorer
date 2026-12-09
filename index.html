@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="Explore two deposited glycan structures and the PDB entries containing their sugar components.">
+  <title>Glycan Structure Explorer</title>
+  <link rel="stylesheet" href="style.css">
+  <script defer src="data.js"></script>
+  <script defer src="glycan-links.js"></script>
+  <script defer src="linkage-sasa.js"></script>
+  <script defer src="app.js"></script>
+</head>
+<body>
+  <header class="masthead">
+    <div class="brand"><span class="brand-mark" aria-hidden="true">✣</span> Glycan Structure Explorer</div>
+    <details class="downloads"><summary>Download CSVs</summary><nav aria-label="CSV downloads">
+      <a href="rcsb_entries.csv" download>All PDB entries</a>
+      <a href="BXX_summary.csv" download>BXX summary</a><a href="BXY_summary.csv" download>BXY summary</a><a href="MAN_summary.csv" download>MAN summary</a>
+    </nav></details>
+  </header>
+  <main>
+    <section class="intro">
+      <h1>Explore glycan linkages in the PDB</h1>
+      <p>Pick a sugar or bond, then open a matching PDB entry in the 3D viewer.</p>
+    </section>
+    <section class="component-picker" aria-labelledby="components-title">
+      <div class="component-heading">
+        <h2 id="components-title">Glycan map</h2>
+        <label class="sr-only" for="reference">Reference glycan</label>
+        <select id="reference"><option value="7T1X">7T1X · Ara6-Man</option><option value="7T1W">7T1W · Ara4</option></select>
+      </div>
+      <div class="glycan-scroll">
+        <div id="glycan-map" class="glycan-map" role="group" aria-label="Interactive diagram of sugar residues and glycosidic bonds">
+          <canvas id="glycan-lines" aria-hidden="true"></canvas>
+          <div id="glycan-controls"></div>
+        </div>
+      </div>
+      <div class="map-footer">
+        <div><strong id="map-selection">All target sugars</strong> <span id="map-count" aria-live="polite"></span></div>
+        <a href="#pdb-results" id="matched-entries-link">View matching entries</a>
+      </div>
+      <details class="sugar-key"><summary>Sugar names and 2D structures</summary><div class="sugars" id="sugars" role="group" aria-label="Filter PDB entries by sugar type"></div></details>
+    </section>
+    <div class="workspace">
+      <section class="structure" id="structure-panel" aria-labelledby="structure-title">
+        <div class="panel-head"><div><h2 id="structure-title">Reference structure</h2><p id="reference-caption"></p></div>
+          <button type="button" id="back-to-reference" class="clear" hidden>Back to reference</button>
+        </div>
+        <div class="stage" id="stage">
+          <canvas id="scene" aria-label="Rotatable ball-and-stick model of the deposited glycan and C-alpha traces of the nearby Fab chains." tabindex="0" aria-describedby="scene-help"></canvas>
+          <div id="markers" aria-label="Residues in reference structure"></div>
+          <button type="button" id="fab-entry" class="marker" style="--sugar:#abc9e0" aria-label="Open the deposited Fab A194-01 complex">Fab A194-01</button>
+          <div class="view-tools">
+            <button type="button" id="zoom-in" aria-label="Zoom in">+</button>
+            <button type="button" id="zoom-out" aria-label="Zoom out">−</button>
+            <button type="button" id="reset" aria-label="Reset view" title="Reset view">⟳</button>
+          </div>
+          <label class="fab-toggle"><input type="checkbox" id="fab" checked> Show Fab</label>
+          <span id="scene-help">Drag or use arrow keys to rotate</span>
+        </div>
+        <iframe id="pdb-viewer" class="pdb-viewer" title="Selected PDB structure in Mol*" referrerpolicy="no-referrer" hidden></iframe>
+        <p class="structure-note" id="structure-note">Sugar markers filter by component ID. The Fab trace shows the deposited reference complex.</p>
+        <p class="structure-note" id="external-structure" hidden><a id="external-structure-link" target="_blank" rel="noopener">Open this structure at RCSB PDB</a></p>
+        <details id="pdb-metadata" class="pdb-metadata" hidden><summary>Entry details</summary><div id="entry-details"></div></details>
+      </section>
+      <section class="results" id="pdb-results" aria-labelledby="results-title">
+        <div class="panel-head"><div><h2 id="results-title">SASA-ranked PDB entries</h2><p id="count" aria-live="polite"></p></div><button type="button" class="clear" id="results-scope">All sugar occurrences</button><button type="button" class="clear" id="clear" hidden>Clear selection</button></div>
+        <div class="filters">
+          <label class="sr-only" for="query">Search matching PDB entries</label><input id="query" type="search" placeholder="Search by PDB ID or protein name">
+          <div class="filter-row">
+            <div><label for="occurrence">Occurrence</label><select id="occurrence"><option value="all">Any occurrence</option><option value="standalone">Non-polymer</option><option value="branched">Oligosaccharide</option><option value="both">Both</option></select></div>
+            <div><label for="classification">Protein class</label><select id="classification"><option value="all">All classes</option><option value="enzyme">Enzyme</option><option value="lectin_or_CBM">Lectin or CBM</option><option value="transport_protein">Transport protein</option><option value="incidental">Incidental / unclassified</option></select></div>
+          </div>
+        </div>
+        <details id="sasa-method" class="sasa-method" hidden>
+          <summary>Highest ΔSASA first</summary>
+          <p id="overview-method">The overview shows each scored PDB entry once, using its highest median ΔSASA across the four reference linkages. Each row names the linkage used.</p>
+          <p>For each exact linkage, ΔSASA is the combined exposed area of the two sugars with protein removed minus their exposed area with protein present. The full glycan stays in its deposited conformation in both calculations.</p>
+          <p>Scores use the median across complete modeled copies in the first deposited model. The Shrake–Rupley calculation uses heavy atoms, a 1.4 Å probe, and 3,072 points per atom. The calculation includes deposited protein chains and omits symmetry mates, waters, and other ligands. ΔSASA quantifies surface burial.</p>
+        </details>
+        <div id="sasa-column-heading" class="sasa-column-heading" hidden>Match <span>Rank · ΔSASA</span></div>
+        <div id="results-list" class="results-list"></div>
+        <div class="pagination" id="pagination"><button type="button" id="previous">Previous</button><span id="page-label"></span><button type="button" id="next">Next</button></div>
+      </section>
+    </div>
+    <footer>Bond matches use the exact component IDs and linked atoms recorded in deposited <a href="https://mmcif.rcsb.org/dictionaries/mmcif_pdbx_v50.dic/Categories/pdbx_entity_branch_link.html" target="_blank" rel="noopener">PDBx/mmCIF files</a>. Protein classes come from EC annotations and entity names. Sugar occurrences alone do not establish sugar-specific binding. The non-polymer filter includes linked non-polymer entities. 2D diagrams from the RCSB Chemical Component Dictionary (<a href="https://www.rcsb.org/ligand/BXX" target="_blank" rel="noopener">BXX</a>, <a href="https://www.rcsb.org/ligand/BXY" target="_blank" rel="noopener">BXY</a>, <a href="https://www.rcsb.org/ligand/MAN" target="_blank" rel="noopener">MAN</a>). Entry viewer by <a href="https://molstar.org/" target="_blank" rel="noopener">Mol*</a>.</footer>
+  </main>
+</body>
+</html>

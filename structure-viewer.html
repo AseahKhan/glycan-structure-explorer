@@ -1,0 +1,23 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Deposited PDB structure</title>
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pdbe-molstar@3.7.0/build/pdbe-molstar.css" integrity="sha384-9eIwjfMoL/BuGPdrXr+HLDDeSXhcyjm6Z56jqBjPmjRWdTsJmwMUDlkgKlGznxeO" crossorigin="anonymous">
+  <style>
+    *{box-sizing:border-box}body{margin:0;height:100dvh;display:grid;grid-template-rows:auto minmax(0,1fr);font:14px/1.4 system-ui,sans-serif;background:#111f28;color:#edf6f8}header{padding:8px 12px;border-bottom:1px solid #3c535e;background:#182b34}header p{margin:0}header select{margin:0 0 5px 6px;max-width:100%;padding:4px 6px;background:#203843;color:#fff;border:1px solid #617a85;border-radius:5px;font:inherit}header strong{font-weight:650}#viewer{position:relative;min-height:0}#site-controls[hidden]{display:none}#selection-legend{display:flex;flex-wrap:wrap;gap:4px 12px;font-size:13px;margin-bottom:3px}#selection-legend[hidden]{display:none}.donor{color:#ffcc5b}.acceptor{color:#72e7ec}#selection-status{font-size:13px;color:#c2d6dc}select:focus-visible{outline:2px solid #ffcc5b;outline-offset:2px}
+  </style>
+  <script defer src="https://cdn.jsdelivr.net/npm/pdbe-molstar@3.7.0/build/pdbe-molstar-plugin.js" integrity="sha384-nSKLdzyHe44IATkY5o13aCw29hd0LsxtKaZJ6aUofKxwL6yf+W3YXG2G/RXmiOHD" crossorigin="anonymous"></script>
+  <script defer src="linkage-sites.js"></script>
+  <script defer src="structure-viewer.js"></script>
+</head>
+<body>
+  <header>
+    <div id="site-controls" hidden><label for="site-copy">Linkage copy</label><select id="site-copy" disabled></select></div>
+    <div id="selection-legend" hidden><strong class="donor" id="donor"></strong><strong class="acceptor" id="acceptor"></strong></div>
+    <p id="selection-status" role="status">Loading deposited structure…</p>
+  </header>
+  <div id="viewer" aria-label="Interactive molecular structure"></div>
+</body>
+</html>

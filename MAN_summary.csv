@@ -1,0 +1,6 @@
+﻿component_id,component_name,class,standalone_entries,branched_entries,entries_in_both,unique_entries
+MAN,alpha-D-mannopyranose,enzyme,261,1750,92,1919
+MAN,alpha-D-mannopyranose,lectin_or_CBM,56,143,17,182
+MAN,alpha-D-mannopyranose,transport_protein,15,85,4,96
+MAN,alpha-D-mannopyranose,incidental,245,2660,107,2798
+MAN,alpha-D-mannopyranose,total,577,4638,220,4995

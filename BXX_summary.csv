@@ -1,0 +1,6 @@
+﻿component_id,component_name,class,standalone_entries,branched_entries,entries_in_both,unique_entries
+BXX,beta-D-arabinofuranose,enzyme,2,0,0,2
+BXX,beta-D-arabinofuranose,lectin_or_CBM,0,0,0,0
+BXX,beta-D-arabinofuranose,transport_protein,0,0,0,0
+BXX,beta-D-arabinofuranose,incidental,0,5,0,5
+BXX,beta-D-arabinofuranose,total,2,5,0,7
